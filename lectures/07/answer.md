@@ -5,32 +5,139 @@
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
 - STEP 3 の plan の最後の行：
+Plan: 36 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + api_gateway_url            = (known after apply)
+  + aws_account_id             = "<ACCOUNT_ID>"
+  + aws_region                 = "us-east-1"
+  + chat_api_endpoint          = (known after apply)
+  + chat_lambda_function_name  = "simplechat-chat"
+  + cloudfront_distribution_id = (known after apply)
+  + cloudfront_url             = (known after apply)
+  + model_id                   = "us.amazon.nova-lite-v1:0"
+  + user_pool_client_id        = (known after apply)
+  + user_pool_id               = (known after apply)
+  + website_bucket_name        = (known after apply)
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+# aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
+
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 
 ```
 
 - STEP 4 の apply の最後の行：
+website_bucket_name = "simplechat-web-cd609a5d5d3a4df640fc714d61"
 - STEP 4 の `cloudfront_distribution_id`：
+cloudfront_distribution_id = "E1RONH8YET2SVI"
 - STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+HTTP/2 401 
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+2026-12-07T04:24:37.622000+00:00 2026/12/07/[$LATEST]ea26b0035fa744b4a1e09b297cdecfc0 Using model: us.amazon.nova-lite-v1:0
+2026-12-07T04:24:39.718000+00:00 2026/12/07/[$LATEST]ea26b0035fa744b4a1e09b297cdecfc0 Bedrock response: {"output": {"message": {"content": [{"text": "邪馬台国の正確な位置については、古代史や考古学の研究者間で依然として議論が続いており、確定的な結論には至っていません。しかし、最も有力な説は、邪馬台国は現在の日本の九州地方、特に福岡県や佐賀県、大分県などに位置していたのではないかというものです。この説の根拠として、古代の中国の文献である「魏志倭人伝」に記されている地理的記述と、九州地方で見つかる古墳や遺跡の特徴が一致するという指摘があります。\n\nまた、邪馬台国は「魏志倭人伝」によれば、2世紀頃に存在したとされる古代日本の国の一つで、その中心地は「卑弥呼」という女王が統治していたとされています。卑弥呼の居住地については、福岡県朝倉市にある「三重津海軍遺跡」や、宮崎県都城市にある「隼人遺跡」などが候補として挙げられています。\n\nこれらの考古学的証拠や歴史的文献を総合的に検討すると、九州地方が邪馬台国の中心地である可能性が高いと考えられていますが、確実な証拠が得られるまでには至っていません。研究は継続中であり、今後も新たな発見や考察が行われるでしょう。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 428, "outputTokens": 322, "totalTokens": 750, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-07T04:24:39.732000+00:00 2026/12/07/[$LATEST]ea26b0035fa744b4a1e09b297cdecfc0 REPORT RequestId: 3ea8cdc8-465d-4303-bb4c-5a5607c7cdec     Duration: 2109.47 ms    Billed Duration: 2110 ms        Memory Size: 128 MB     Max Memory Used: 90 MB
 ```
 
 - 気づき・疑問：
+特になし
 
 ## 宿題
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
-- やったこと：
+- どこまで進んだか：基礎
+- やったこと：動作・公開範囲・構成・月額試算の記録
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
+動作	ログで確かめたこと（時刻、使ったモデル、トークン数、実行時間）
+2026-12-07T04:24:39.718000+00:00
+Using model: us.amazon.nova-lite-v1:0
+"usage": {"inputTokens": 428, "outputTokens": 322, "totalTokens": 750,
+Duration: 2109.47 ms
+
+公開範囲	画面の URL・API・サインアップを、誰が使えるか。ログインしないと何ができないか
+自分だけが使える。登録したから。
+ログインしないと401エラーになる。
+
+構成	「演習で作るアプリ」の表の役割が、どのリソースにあたるか
+aws_cloudfront_origin_access_control.website
+aws_cloudwatch_log_group.chat_lambda
+aws_cognito_user.allowed[0]
+aws_cognito_user_pool.chatbot
+aws_cognito_user_pool_client.chatbot
+aws_iam_role.chat_lambda
+aws_iam_role_policy.chat_lambda_bedrock
+aws_iam_role_policy_attachment.chat_lambda_basic
+aws_lambda_function.chat
+aws_lambda_permission.api_gateway
+aws_s3_bucket.website
+aws_s3_bucket_cors_configuration.website
+aws_s3_bucket_policy.website
+aws_s3_bucket_public_access_block.website
+aws_s3_object.config_js
+aws_s3_object.frontend["assets/index-CcxwEGk7.css"]
+aws_s3_object.frontend["assets/index-Y9S7VBKr.js"]
+aws_s3_object.index_html
+
+月額試算	下の手順で計算した、推論の月額と、その前提
+1 か月の質問数を仮定　利用者 100 人 × 1 日 10 回 × 20 日 = 20,000 回
+1 回あたりの入力・出力のトークン数　inputTokens": 428, "outputTokens": 322,
+使ったモデルの入力・出力の単価　Amazon Nova Lite	input USD 0.06	output USD 0.24　Price per 1M tokens
+推論の月額 = 質問数 ×（入力トークン数 × 入力単価 ＋ 出力トークン数 × 出力単価）
+USD 2.1
+
 - AI ツールを使った箇所と、自分で確かめた範囲：
+AIツールは使用せず
+
 - 気づき・疑問：
+お金を払ってプロにやってもらう価値があると感じた。
 
 ### 実装 の記録
 
@@ -74,6 +181,8 @@
 <!-- 宿題まで書き終え、もう AWS を使わないと決めたときに片付けて、この欄を書いて push します。
      期限を過ぎても発展を続ける場合は「後で行う」を選んで予定の時期を書き、片付けたらこの欄を書き直して push します。 -->
 
-- 片付けの状況：済 / 後で行う（予定の時期：　　）
+- 片付けの状況：済
 - `terraform destroy` の最後の行：
+Destroy complete! Resources: 36 destroyed.
 - state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：
+バケット simplechat-tfstate--us-east-1 を削除しました。
